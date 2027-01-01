@@ -1,0 +1,18 @@
+{
+  "name": "nelvis-reunion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A visible, announced participant for Google Meet, self-hosted, driven by a small API",
+  "license": "AGPL-3.0-only",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/test.js"
+  },
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}

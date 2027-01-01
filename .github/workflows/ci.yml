@@ -1,0 +1,30 @@
+name: tests
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: {node-version: "22"}
+      - run: sudo apt-get update && sudo apt-get install -y pulseaudio pulseaudio-utils xvfb ffmpeg
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: npm test
+        env: {BROWSER_SANDBOX: "off"}
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./install.sh
+      - name: The service stays up with its screen and sound, and answers with the key only
+        run: |
+          sleep 12; curl -fsS http://127.0.0.1:8271/health
+          KEY=$(sed -n 's/^API_KEY=//p' .env)
+          curl -fsS http://127.0.0.1:8271/api/v1/bot -H "Authorization: Token $KEY"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8271/api/v1/bot)" = 401
+          docker compose exec -T reunion pgrep -a 'Xvfb|pulseaudio'
